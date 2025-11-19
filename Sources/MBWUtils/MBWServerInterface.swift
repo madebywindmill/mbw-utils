@@ -172,7 +172,7 @@ open class MBWServerInterface : NSObject, URLSessionDelegate, URLSessionTaskDele
             
             // Treat http status codes above 300 as errors
             if httpResponse.statusCode >= 300 {
-                
+
                 if self.hasLogOption(.error) {
                     Logger.fileLog("*** server returned \(httpResponse.statusCode)")
                     if let data = data, self.hasLogOption(.responseBody) {
@@ -181,8 +181,8 @@ open class MBWServerInterface : NSObject, URLSessionDelegate, URLSessionTaskDele
                         }
                     }
                 }
-                
-                actualCompletion?(jsonDict, httpResponse, MBWServerInterfaceError.forHTTPStatus(httpResponse.statusCode))
+
+                actualCompletion?(jsonDict, httpResponse, MBWServerInterfaceError.forHTTPStatus(httpResponse.statusCode, responseJSON: jsonDict))
                 return
             }
             
@@ -436,8 +436,12 @@ public class MBWServerInterfaceError: NSError {
         self.init(domain: MBWServerInterfaceError.domain, code: code.rawValue, userInfo: [NSLocalizedDescriptionKey: desc])
     }
 
-    static public func forHTTPStatus(_ status: Int) -> NSError {
-        return NSError(domain: httpDomain, code: status, userInfo: [NSLocalizedDescriptionKey: "HTTP status \(status)"])
+    static public func forHTTPStatus(_ status: Int, responseJSON: JSONObject? = nil) -> NSError {
+        var userInfo: [String: Any] = [NSLocalizedDescriptionKey: "HTTP status \(status)"]
+        if let responseJSON = responseJSON {
+            userInfo["responseJSON"] = responseJSON
+        }
+        return NSError(domain: httpDomain, code: status, userInfo: userInfo)
     }
 
 }
