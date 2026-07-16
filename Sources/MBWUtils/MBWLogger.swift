@@ -35,7 +35,13 @@ public class Logger {
         #endif
     }
     
+    /// When set, overrides the default log file location. Set this before any logging occurs.
+    public static var customDebugFileURL: URL?
+
     public static var debugFileURL: URL {
+        if let customDebugFileURL = customDebugFileURL {
+            return customDebugFileURL
+        }
         if let appGroupID = MBWConstants.appGroupIdentifier {
             let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)!
             return url.appendingPathComponent("debugLog.txt")
