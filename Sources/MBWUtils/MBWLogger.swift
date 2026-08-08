@@ -42,8 +42,10 @@ public class Logger {
         if let customDebugFileURL = customDebugFileURL {
             return customDebugFileURL
         }
-        if let appGroupID = MBWConstants.appGroupIdentifier {
-            let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)!
+        // The group container is nil when the app group isn't in the target's entitlements, so fall back
+        // to Documents rather than trapping.
+        if let appGroupID = MBWConstants.appGroupIdentifier,
+           let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID) {
             return url.appendingPathComponent("debugLog.txt")
         } else {
             let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
